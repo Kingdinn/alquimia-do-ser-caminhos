@@ -5,6 +5,8 @@
 .intro h2 {font-size: clamp(25px, 2.8vw, 32px); letter-spacing: -.7px;}
 .intro p, .bridge p {font-size: 13px; color: #607298; margin-top: 9px; line-height: 1.75;}
 .intro button, .bridge button {min-height: 44px;}
+.introActions {display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; flex-shrink: 0;}
+.musicFilter[aria-pressed=true] {background: var(--accent); border-color: var(--ring); color: var(--accent-foreground);}
 .starter {padding: 26px 30px;}
 .templates {display: grid; gap: 20px;}
 .areaChoice {display: flex; gap: 18px; align-items: end; flex-wrap: wrap;}
@@ -33,6 +35,9 @@
 .overview small {width: 100%; color: #6d7c97; font-size: 11px;}
 .overview span {overflow-wrap: anywhere;}
 .goalList {display: grid; gap: 17px;}
+.groupHeading {display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 16px; margin-top: 8px; border-radius: var(--radius); background: var(--secondary); color: var(--foreground); font-size: 20px; overflow-wrap: anywhere;}
+.groupHeading:first-child {margin-top: 0;}
+.groupHeading span {flex-shrink: 0; padding: 2px 9px; border-radius: 20px; background: color-mix(in srgb, var(--accent-foreground) 10%, var(--accent)); color: var(--accent-foreground); font: 600 12px/1.6 var(--font-ui);}
 .card {overflow: hidden; scroll-margin-top: 30px;}
 .card[data-expanded=true] {border-color: #c6c0ed;}
 .cardHeader {display: flex; align-items: center; gap: 15px; padding: 24px 27px 16px;}
@@ -41,7 +46,7 @@
 .tags {display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 10px; color: #6a5f97; margin-bottom: 6px;}
 .tags span {overflow-wrap: anywhere;}
 .tags span+span {border-left: 1px solid #cdd3e4; padding-left: 10px; color: #6d7a94;}
-.cardHeading h3 {font-size: 23px; line-height: 1.3; overflow-wrap: anywhere; letter-spacing: -.4px;}
+.cardTitle {font: 400 23px/1.3 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; letter-spacing: -.4px;}
 .cardHeading p {font-size: 12px; line-height: 1.6; margin-top: 8px; color: #617190; overflow-wrap: anywhere;}
 .cardHeading strong {font-weight: 500; color: #435674;}
 .editButton {font-size: 12px; min-height: 40px; border-color: #dcdff0; border-radius: 9px;}
@@ -87,7 +92,7 @@
 .closeDialog {position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; color: #617393;}
 @media(max-width: 640px) {
   .intro, .bridge {padding: 22px; flex-direction: column; align-items: stretch; gap: 18px;}
-  .intro > button {align-self: start;}
+  .introActions {justify-content: flex-start;}
   .starter {padding: 20px;}
   .templateGrid {grid-template-columns: minmax(0, 1fr);}
   .template {padding: 19px;}
@@ -95,7 +100,7 @@
   .cardHeader {padding: 21px 18px 15px; gap: 11px; flex-wrap: wrap; align-items: flex-start;}
   .cardIcon {width: 36px; height: 36px; border-radius: 10px;}
   .cardHeading {flex-basis: calc(100% - 50px);}
-  .cardHeading h3 {font-size: 22px;}
+  .cardTitle {font-size: 22px;}
   .editButton {margin-left: 47px;}
   .progressRow {padding: 0 20px 20px; gap: 12px;}
   .editor {padding: 21px 19px 10px;}
