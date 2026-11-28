@@ -741,6 +741,10 @@ export const planningTranslations: TranslationCatalog = {
     "es": "Todas las metas",
     "en": "All goals"
   },
+  "Metas musicais": {
+    "es": "Metas musicales",
+    "en": "Music goals"
+  },
   "sem atividade neste mês": {
     "es": "sin actividad este mes",
     "en": "without an activity this month"

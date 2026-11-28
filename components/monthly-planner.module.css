@@ -34,23 +34,25 @@
 .toolbar h3 {font-size:27px;letter-spacing:-.6px;line-height:1.2;}
 .monthActions {display:flex;align-items:center;gap:4px;}
 .monthActions button {min-height:38px;font-size:11px;}
-.calendarSummary {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:0 23px 18px;color:#71809b;font-size:10px;}
+.calendarSummary {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:0 23px 18px;color:#65748f;font-size:12px;}
 .calendarSummary>span {display:flex;align-items:center;gap:5px;}
-.calendarSummary>button {max-width:100%;background:#eeebf9;color:#6f57b6;padding:4px 9px;border-radius:8px;overflow-wrap:anywhere;}
+.calendarSummary .musicFilter {gap:6px;}
+.musicFilter[aria-pressed=true] {background:#efeafb;color:#6751b5;border-color:#d9d1f4;}
+.activeFilter {max-width:100%;background:#eeebf9;color:#6f57b6;padding:4px 9px;border-radius:8px;overflow-wrap:anywhere;}
 .grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #e3e7f0;}
-.weekday {padding:12px 0;text-align:center;background:#f5f6fc;color:#8390a6;text-transform:uppercase;font-size:9px;letter-spacing:.6px;font-weight:600;border-bottom:1px solid #e3e7f0;}
-.day {padding:8px 6px;min-height:110px;border-right:1px solid #e8ebf3;border-bottom:1px solid #e8ebf3;text-align:left;background:#fff;min-width:0;display:flex;flex-direction:column;gap:7px;position:relative;cursor:pointer;}
+.weekday {padding:12px 0;text-align:center;background:#f5f6fc;color:#65748f;text-transform:uppercase;font-size:11px;letter-spacing:.6px;font-weight:600;border-bottom:1px solid #e3e7f0;}
+.day {padding:9px 7px;min-height:120px;border-right:1px solid #e8ebf3;border-bottom:1px solid #e8ebf3;text-align:left;background:#fff;min-width:0;display:flex;flex-direction:column;gap:7px;position:relative;cursor:pointer;}
 .day:nth-child(7n) {border-right:0;}
 .day[data-outside=true] {background:#f7f8fc;color:#a8b0c0;}
 .day[data-selected=true] {background:#f0edfc;box-shadow:inset 0 0 0 2px #ad9be5;z-index:1;}
 .day:hover {background:#f4f1ff;}
 .day:focus-visible,.goalFilter:focus-visible {outline:3px solid #8068d9;outline-offset:-3px;z-index:2;}
 .dayTop {display:flex;justify-content:space-between;align-items:center;gap:2px;}
-.dayNumber {display:grid;place-items:center;width:24px;height:24px;font-size:12px;border-radius:50%;font-variant-numeric:tabular-nums;}
+.dayNumber {display:grid;place-items:center;width:24px;height:24px;font-size:13px;border-radius:50%;font-variant-numeric:tabular-nums;}
 .day[data-today=true] .dayNumber {background:#7461cc;color:white;}
 .dayTop small {font-size:8px;color:#826bbc;}
 .dayEvents {display:grid;gap:4px;min-width:0;}
-.eventChip,.reviewChip {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:9px;line-height:1.7;padding:2px 4px;border-radius:4px;min-width:0;}
+.eventChip,.reviewChip {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;font-size:11px;line-height:1.35;padding:3px 5px;border-radius:4px;min-width:0;}
 .eventChip {background:var(--tone-bg);color:var(--tone-ink);border-left:2px solid var(--tone-color);}
 .eventChip>span {font-weight:600;}
 .reviewChip {border:1px dashed #c3b5db;color:#7a638f;background:#faf6ff;}

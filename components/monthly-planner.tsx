@@ -1,10 +1,10 @@
 "use client";
 
 import {useEffect, useRef, useState, type KeyboardEvent} from "react";
-import {CalendarDays, ChevronLeft, ChevronRight, ListChecks, Plus, Repeat2, Search, Target, Undo2} from "lucide-react";
+import {CalendarDays, ChevronLeft, ChevronRight, ListChecks, Music2, Plus, Repeat2, Search, Target, Undo2} from "lucide-react";
 import {useI18n} from "@/lib/i18n";
 import type {Block, Goal} from "@/app/content";
-import {getGoalTitle, getHabitSummary} from "@/lib/goal-planning";
+import {getGoalTitle, getHabitSummary, isMusicPlanningText} from "@/lib/goal-planning";
 import {buildMonthGrid, createCalendarBlocks, localDateKey, occurrencesForDate, shiftMonth, updateCalendarBlock, weekdayForDate} from "@/lib/calendar-planning";
 import {WEEKDAYS} from "@/lib/weekly-planning";
 import CalendarEventDialog, {type CalendarEventDraft} from "./calendar-event-dialog";
@@ -30,6 +30,7 @@ export default function MonthlyPlanner({goals, blocks, disabled, onChange, pendi
   const [month,setMonth]=useState("");
   const [selected,setSelected]=useState("");
   const [filter,setFilter]=useState("");
+  const [showMusic,setShowMusic]=useState(false);
   const [search,setSearch]=useState("");
   const [dialog,setDialog]=useState(false);
   const [draft,setDraft]=useState<CalendarEventDraft>(blankDraft(""));
@@ -54,8 +55,17 @@ export default function MonthlyPlanner({goals, blocks, disabled, onChange, pendi
     onPendingConsumed();
   },[pendingGoalId,disabled,today,selected,goals,onPendingConsumed]);
   const cells=month?buildMonthGrid(month):[];
-  const matchingBlocks=filter?blocks.filter(block=>block.goalId===filter):blocks;
-  const matchingGoals=filter?goals.filter(goal=>goal.id===filter):goals;
+  const goalIds=new Set(goals.map(goal=>goal.id));
+  const musicGoals=goals.filter(goal=>isMusicPlanningText(`${goal.area} ${getGoalTitle(goal, t)} ${goal.metric}`));
+  const musicGoalIds=new Set(musicGoals.map(goal=>goal.id));
+  const scopeGoals=showMusic?musicGoals:goals;
+  const activeGoal=scopeGoals.find(goal=>goal.id===filter);
+  const matchingGoals=activeGoal?[activeGoal]:scopeGoals;
+  function isMusicBlock(goalId: string | undefined, activity: string) {
+    return goalId&&goalIds.has(goalId)?musicGoalIds.has(goalId):isMusicPlanningText(activity);
+  }
+  const scopeBlocks=showMusic?blocks.filter(block=>isMusicBlock(block.goalId,block.activity)):blocks;
+  const matchingBlocks=activeGoal?scopeBlocks.filter(block=>block.goalId===activeGoal.id):scopeBlocks;
   const occurrences=new Map(cells.map(date=>[date,occurrencesForDate(matchingBlocks,date)]));
   const reviews=new Map(cells.map(date=>[date,matchingGoals.filter(goal=>goal.date===date)]));
   const monthCells=cells.filter(date=>date.startsWith(month));
@@ -64,9 +74,8 @@ export default function MonthlyPlanner({goals, blocks, disabled, onChange, pendi
   const selectedBlocks=selected?occurrencesForDate(matchingBlocks,selected):[];
   const selectedReviews=matchingGoals.filter(goal=>goal.date===selected);
   const selectedMinutes=selectedBlocks.reduce((sum,block)=>sum+(/^([01]\d|2[0-3]):[0-5]\d$/.test(block.time)&&Number(block.duration)>0&&Number(block.duration)<=1440?Number(block.duration):0),0);
-  const visibleGoals=goals.filter(goal=>`${getGoalTitle(goal, t)} ${goal.area}`.toLocaleLowerCase(locale).includes(search.toLocaleLowerCase(locale)));
-  const scheduledGoalIds=new Set(monthCells.flatMap(date=>occurrencesForDate(blocks,date).map(block=>block.goalId).filter(id=>id&&goals.some(goal=>goal.id===id))));
-  const activeGoal=goals.find(goal=>goal.id===filter);
+  const visibleGoals=scopeGoals.filter(goal=>`${getGoalTitle(goal, t)} ${goal.area}`.toLocaleLowerCase(locale).includes(search.toLocaleLowerCase(locale)));
+  const scheduledGoalIds=new Set(monthCells.flatMap(date=>occurrencesForDate(scopeBlocks,date).map(block=>block.goalId).filter(id=>id&&goalIds.has(id))));
   const limit=blocks.length>=150;
   function rememberTrigger() {dialogReturnRef.current=document.activeElement instanceof HTMLButtonElement?document.activeElement:calendarFocusRef.current;}
   function openNew(goal?:Goal,date=selected||today,time="",duration?:string) {
@@ -92,7 +101,7 @@ export default function MonthlyPlanner({goals, blocks, disabled, onChange, pendi
       if(next.length===current.length)throw Error(t("Esse compromisso já está no calendário. Ajuste a data, o horário ou a atividade."));
       return next;
     };
-    try {update(blocks);onChange(update);setAnnouncement(editingId?t("Compromisso atualizado."):t("Atividade adicionada ao calendário."));if(value.date){const focusDate=value.repeat==="weekly"?Array.from({length:7},(_,i)=>shiftDay(value.date,i)).find(date=>value.days.includes(weekdayForDate(date)))||value.date:value.date;setMonth(focusDate.slice(0,7));setSelected(focusDate);}setDialog(false);setFilter("");}
+    try {update(blocks);onChange(update);setAnnouncement(editingId?t("Compromisso atualizado."):t("Atividade adicionada ao calendário."));if(value.date){const focusDate=value.repeat==="weekly"?Array.from({length:7},(_,i)=>shiftDay(value.date,i)).find(date=>value.days.includes(weekdayForDate(date)))||value.date:value.date;setMonth(focusDate.slice(0,7));setSelected(focusDate);}setDialog(false);setFilter("");if(showMusic&&!isMusicBlock(value.goalId,value.activity))setShowMusic(false);}
     catch(problem){return problem instanceof Error?problem.message:t("Revise os dados do compromisso.");}
   }
   function remove() {
@@ -114,9 +123,9 @@ export default function MonthlyPlanner({goals, blocks, disabled, onChange, pendi
     {limit&&<p className={styles.notice}>{t("Você chegou a 150 compromissos ou rotinas. Edite os existentes para reorganizar o calendário.")}</p>}
     <div className={styles.layout}>
       <aside className={styles.goals} aria-label={t("Metas para agendar")}>
-        <div className={styles.goalsHeader}><span className={styles.eyebrow}>{t("MEUS CAMINHOS")}</span><h3>{t("Todas as metas") + " "}<span>{goals.length}</span></h3><p>{goals.length-scheduledGoalIds.size}{" " + t("sem atividade neste mês")}</p></div>
+        <div className={styles.goalsHeader}><span className={styles.eyebrow}>{t("MEUS CAMINHOS")}</span><h3>{t(showMusic?"Metas musicais":"Todas as metas") + " "}<span>{scopeGoals.length}</span></h3><p>{scopeGoals.length-scheduledGoalIds.size}{" " + t("sem atividade neste mês")}</p></div>
         <label className={styles.search}><Search size={15}/><Input aria-label={t("Buscar meta")} value={search} onChange={event=>setSearch(event.target.value)} placeholder={t("Buscar uma meta…")}/></label>
-        <Button className={styles.allGoals} variant="outline" type="button" aria-pressed={!filter} onClick={()=>setFilter("")}>{t("Ver todas no calendário")}</Button>
+        <Button className={styles.allGoals} variant="outline" type="button" aria-pressed={!filter&&!showMusic} onClick={()=>{setFilter("");setShowMusic(false);}}>{t("Ver todas no calendário")}</Button>
         <div className={styles.goalList}>{visibleGoals.map(goal=><article key={goal.id} data-tone={tone(goal.id)} className={styles.goalCard} aria-label={getGoalTitle(goal, t)}>
           <button type="button" className={styles.goalFilter} aria-pressed={filter===goal.id} onClick={()=>setFilter(filter===goal.id?"":goal.id)}><span className={styles.dot}/><span><strong>{getGoalTitle(goal, t)}</strong><small>{goal.area||t("Área livre")}</small></span></button>
           <p>{briefType(goal)}</p><div className={styles.goalFooter}><span>{scheduledGoalIds.has(goal.id)?t("Agendada no mês"):t("Sem horário no mês")}</span><Button type="button" variant="ghost" disabled={disabled||limit} aria-label={t("Agendar: {title}", {title: getGoalTitle(goal, t)})} onClick={()=>openNew(goal)}><Plus size={14}/>{" " + t("Agendar")}</Button></div>
@@ -127,7 +136,12 @@ export default function MonthlyPlanner({goals, blocks, disabled, onChange, pendi
       <div className={styles.main}>
         <div className={styles.calendar}>
           <div className={styles.toolbar}><div><span className={styles.eyebrow}>{t("VISÃO MENSAL")}</span><h3 aria-live="polite">{month?formatMonth(month):t("Abrindo calendário…")}</h3></div><div className={styles.monthActions}><Button type="button" variant="outline" disabled={!today} onClick={()=>{setMonth(today.slice(0,7));setSelected(today);}}>{t("Hoje")}</Button><Button type="button" variant="ghost" size="icon" aria-label={t("Mês anterior")} disabled={!month} onClick={()=>navigateMonth(-1)}><ChevronLeft/></Button><Button type="button" variant="ghost" size="icon" aria-label={t("Próximo mês")} disabled={!month} onClick={()=>navigateMonth(1)}><ChevronRight/></Button></div></div>
-          <div className={styles.calendarSummary}><span><CalendarDays size={14}/> {monthCount} {monthCount===1?t("atividade"):t("atividades")}</span><span><Target size={14}/> {reviewCount} {reviewCount===1?t("revisão de meta"):t("revisões de metas")}</span>{activeGoal&&<button type="button" onClick={()=>setFilter("")}>{t("Filtro:") + " "}{getGoalTitle(activeGoal, t)} ×</button>}</div>
+          <div className={styles.calendarSummary}>
+            <Button className={styles.musicFilter} variant="outline" type="button" aria-pressed={showMusic} onClick={()=>{setShowMusic(!showMusic);setFilter("");setSearch("");}}><Music2/>{t("Música")}</Button>
+            <span><CalendarDays size={14}/> {monthCount} {monthCount===1?t("atividade"):t("atividades")}</span>
+            <span><Target size={14}/> {reviewCount} {reviewCount===1?t("revisão de meta"):t("revisões de metas")}</span>
+            {activeGoal&&<button className={styles.activeFilter} type="button" onClick={()=>setFilter("")}>{t("Filtro:") + " "}{getGoalTitle(activeGoal, t)} ×</button>}
+          </div>
           <div className={styles.grid} ref={calendarRef} role="group" aria-label={month?t("Calendário de {month}", {month: formatMonth(month)}):t("Calendário")}>
             {WEEKDAYS.map(day=><div key={day} className={styles.weekday} aria-hidden="true">{t(day).slice(0,3)}</div>)}
             {cells.map(date=>{const events=occurrences.get(date)||[],due=reviews.get(date)||[],hidden=events.length+due.length-Math.min(events.length,2)-Math.min(due.length,1);return <button type="button" key={date} ref={date===selected?calendarFocusRef:undefined} data-date={date} className={styles.day} data-outside={!date.startsWith(month)} data-selected={date===selected} data-today={date===today} aria-pressed={date===selected} aria-current={date===today?"date":undefined} aria-label={t("{date}; {activities} atividades; {reviews} revisões", {date: fullDate(date), activities: events.length, reviews: due.length})} tabIndex={date===selected?0:-1} onKeyDown={event=>keyboardDate(event,date)} onClick={()=>pickDate(date,true)}>

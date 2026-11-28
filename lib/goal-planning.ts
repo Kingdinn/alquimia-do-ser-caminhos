@@ -56,6 +56,11 @@ export function getGoalTitle(goal: Goal, t: PlanningTranslate = sourceText): str
   return goal.title?.trim() || goal.three.trim() || goal.six.trim() || goal.area.trim() || t("Minha meta");
 }
 
+export function isMusicPlanningText(value: string): boolean {
+  const text = value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return /\b(?:music(?:as?|al(?:es)?|ais)?|piano|teclado|keyboard|viola(?:o|oes)|guitarras?|guitars?|flautas?|flutes?|handpan|violino|violin|percussao|percusion|percussion|voz|canto|singing|composic(?:ao|oes|ion|iones)|compositions?)\b/.test(text);
+}
+
 export function getGoalProgress(goal: Goal, month: string, t: PlanningTranslate = sourceText, locale?: string): GoalProgress | null {
   if (goal.tracking === "habit") return null;
   if (goal.tracking === "checklist") {

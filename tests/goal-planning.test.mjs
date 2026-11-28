@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
-import { createPlanningGoal, getGoalProgress, getGoalTitle, getHabitSummary, setMonthlyGoalProgress } from "../lib/goal-planning.ts";
+import { createPlanningGoal, getGoalProgress, getGoalTitle, getHabitSummary, isMusicPlanningText, setMonthlyGoalProgress } from "../lib/goal-planning.ts";
 
 const goal = (overrides = {}) => ({ ...createPlanningGoal("custom", "Violão", randomUUID), ...overrides });
+
+test("the music view recognizes existing instrument areas and calendar labels", () => {
+  for (const value of ["Piano", " VIOLÃO ", "Flauta transversal", "Handpan", "Criar uma música por mês", "Composición", "Music", "Praticar piano — Arabesque"]) {
+    assert.equal(isMusicPlanningText(value), true, value);
+  }
+  for (const value of ["Trabalho · Apps e liderança", "Corpo", "Leitura", "Meditação", "Escrita livre", "recomposição", ""]) {
+    assert.equal(isMusicPlanningText(value), false, value);
+  }
+});
 
 test("starting templates are editable intentions without fabricated progress or baseline", () => {
   for (const template of ["repertoire", "composition", "technique", "custom", "habit", "project", "reading", "monthly"]) {

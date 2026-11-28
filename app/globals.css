@@ -281,6 +281,7 @@
 .journal-shell .top-actions [data-slot=button] {font-size:12px;}
 .journal-shell .top-actions [data-slot=button][data-size=icon] {width:44px;}
 .journal-shell main {max-width:1240px;padding:40px 48px 115px;outline:none;}
+.journal-shell main[data-calendar] {max-width:1720px;padding-inline:clamp(15px,2vw,32px);}
 .journal-shell .demo-banner {
   padding:16px 20px;background:#edf2fb;border:1px solid #d5e0f4;border-radius:12px;
   box-shadow:none;margin-bottom:26px;color:#4c6284;font-size:12px;line-height:1.65;
